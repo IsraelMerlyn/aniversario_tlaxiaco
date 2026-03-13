@@ -1,0 +1,36 @@
+# Definimos el nombre de nuestro pipeline en GitHub
+name: Backend CI Pipeline
+
+# Definimos cuando queremos que este robot despierte y trabaje
+on:
+  push:
+    branches: [ "main", "feature/*" ] # Se activa si subes a main o a cualquier rama feature/
+  pull_request:
+    branches: [ "main" ]
+
+# Definimos los trabajos que hara el robot
+jobs:
+  build-and-test:
+    # Le decimos que corra en un servidor Ubuntu nuevecito en la nube
+    runs-on: ubuntu-latest
+
+    steps:
+      # Paso 1: El robot descarga tu codigo del repositorio
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      # Paso 2: El robot instala Java 21 en su servidor
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven # Guarda cosas en cache para que la proxima vez sea mas rapido
+
+      # Paso 3: Le damos permisos al wrapper de Maven igual que hicimos en tu maquina
+      - name: Dar permisos a Maven Wrapper
+        run: chmod +x mvnw
+
+      # Paso 4: Metodo para ejecutar los tests de Mockito (Aqui nos vamos como gorda en tobogan)
+      - name: Ejecutar Tests con Maven
+        run: ./mvnw test

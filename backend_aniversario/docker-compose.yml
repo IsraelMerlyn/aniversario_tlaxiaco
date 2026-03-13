@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  # 1. CONTENEDOR DE BASE DE DATOS
+  mysql-db:
+    # Definimos la imagen oficial de MySQL
+    image: mysql:8.0
+    container_name: db_registros
+    environment:
+      # Definimos Variables de entorno para crear la BD y el usuario root
+      MYSQL_DATABASE: aniversario
+      MYSQL_ROOT_PASSWORD: 1234
+    ports:
+      # Mapeamos el puerto 3306 del contenedor al 3306 de tu computadora local
+      - "3307:3306"
+    volumes:
+      # Guardamos los datos fisicamente para que no se borren si apagamos el contenedor
+      - db_data:/var/lib/mysql
+
+  # 2. CONTENEDOR DEL BACKEND
+  backend-api:
+    # Le decimos que construya la imagen leyendo el Dockerfile que acabamos de crear
+    build: .
+    container_name: api_registros
+    ports:
+      - "8080:8080"
+    depends_on:
+      # Obligamos a que Spring Boot espere a que MySQL exista antes de arrancar
+      - mysql-db
+    environment:
+      # ¡AQUI ESTA LA MAGIA! Sobreescribimos la URL de tu application.properties.
+      # En lugar de "localhost", usa el nombre del contenedor "mysql-db"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/nombre_de_tu_bd?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: tu_password
+
+# Definimos el volumen persistente (el disco duro virtual de MySQL)
+volumes:
+  db_data:
